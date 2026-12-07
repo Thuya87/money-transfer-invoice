@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ငွေလွှဲဘောက်ချာ - Money Transfer Invoice</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0d9488;
+      --viber: #7360f2;
+      --viber-dark: #5b48d9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Padauk", "Pyidaungsu", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-viber {
+      background: var(--viber);
+      color: #fff;
+    }
+
+    .btn-viber:hover {
+      background: var(--viber-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #0f766e;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .invoice-box {
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px;
+      background: #ffffff;
+    }
+
+    .inv-header {
+      text-align: center;
+      border-bottom: 2px dashed #94a3b8;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .inv-shop-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .inv-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .inv-badge {
+      display: inline-block;
+      margin-top: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .inv-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    .inv-table td.label-col {
+      color: var(--muted);
+      width: 38%;
+    }
+
+    .inv-table td.val-col {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .inv-total-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .inv-total-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+
+    .inv-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      border-top: 1px solid #cbd5e1;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    .inv-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.history-table th,
+    table.history-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    table.history-table th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      header,
+      .input-col,
+      .actions,
+      .tabs,
+      #historyView,
+      #settingsView {
+        display: none !important;
+      }
+      .grid {
+        display: block;
+      }
+      .preview-col .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .invoice-box {
+        border: 1px solid #000;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ငွေလွှဲဘောက်ချာ စနစ် (Money Transfer Invoice)</h1>
+        <p id="headerShopInfo">လွှဲငွေ၊ လဲလှယ်နှုန်းနှင့် ဝန်ဆောင်ခ တွက်ချက်၍ ဘောက်ချာထုတ်ရန်</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-view="invoiceView">ဘောက်ချာထုတ်ရန်</button>
+        <button class="tab-btn" data-view="historyView">မှတ်တမ်း (<span id="historyCount">0</span>)</button>
+        <button class="tab-btn" data-view="settingsView">ဆိုင်အချက်အလက်</button>
+        <button class="tab-btn hidden" id="installBtn">App တင်မည်</button>
+      </div>
+    </header>
+
+    <div id="invoiceView" class="grid">
+      <div class="card input-col">
+        <h2>ငွေလွှဲအချက်အလက် ဖြည့်သွင်းရန်</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="voucherNo">ဘောက်ချာအမှတ်</label>
+            <input type="text" id="voucherNo" />
+          </div>
+          <div class="form-group">
+            <label for="txDate">ရက်စွဲနှင့် အချိန်</label>
+            <input type="datetime-local" id="txDate" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="senderName">ပေးပို့သူ အမည်</label>
+            <input type="text" id="senderName" placeholder="ဥပမာ - မောင်မောင်" />
+          </div>
+          <div class="form-group">
+            <label for="senderPhone">ပေးပို့သူ ဖုန်း</label>
+            <input type="text" id="senderPhone" placeholder="09 / +66..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="receiverName">လက်ခံသူ အမည်</label>
+            <input type="text" id="receiverName" placeholder="ဥပမာ - မသီတာ" />
+          </div>
+          <div class="form-group">
+            <label for="receiverPhone">လက်ခံသူ ဖုန်း / ဘဏ်အကောင့်</label>
+            <input type="text" id="receiverPhone" placeholder="KBZPay / Wave / Bank" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fromCurr">လွှဲသည့်ငွေကြေး</label>
+            <select id="fromCurr">
+              <option value="THB">THB (ဘတ်)</option>
+              <option value="MMK">MMK (ကျပ်)</option>
+              <option value="USD">USD (ဒေါ်လာ)</option>
+              <option value="SGD">SGD (စင်ကာပူဒေါ်လာ)</option>
+              <option value="MYR">MYR (ရင်းဂစ်)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="toCurr">ထုတ်ယူမည့်ငွေကြေး</label>
+            <select id="toCurr">
+              <option value="MMK" selected>MMK (ကျပ်)</option>
+              <option value="THB">THB (ဘတ်)</option>
+              <option value="USD">USD (ဒေါ်လာ)</option>
+              <option value="SGD">SGD (စင်ကာပူဒေါ်လာ)</option>
+              <option value="MYR">MYR (ရင်းဂစ်)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sendAmount">လွှဲငွေပမာဏ</label>
+            <input type="number" id="sendAmount" step="any" min="0" value="1000" />
+          </div>
+          <div class="form-group">
+            <label for="exchangeRate">ငွေလဲနှုန်း (1 Unit = ?)</label>
+            <input type="number" id="exchangeRate" step="any" min="0" value="120" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="feeAmount">ဝန်ဆောင်ခ (လွှဲသည့်ငွေကြေးဖြင့်)</label>
+            <input type="number" id="feeAmount" step="any" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="payStatus">ငွေပေးချေမှု အခြေအနေ</label>
+            <select id="payStatus">
+              <option value="ငွေရှင်းပြီး (Paid)">ငွေရှင်းပြီး (Paid)</option>
+              <option value="လွှဲပြီးပါပြီ (Transferred)">လွှဲပြီးပါပြီ (Transferred)</option>
+              <option value="စစ်ဆေးဆဲ (Pending)">စစ်ဆေးဆဲ (Pending)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="note">မှတ်ချက်</label>
+          <input type="text" id="note" placeholder="ဥပမာ - KBZPay 09xxxxxxxxx သို့ လွှဲပြီး" />
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-viber" id="downloadPngBtn">ပုံအဖြစ်သိမ်းမည် (Save PNG)</button>
+          <button type="button" class="btn btn-accent" id="saveRecordBtn">မှတ်တမ်းသိမ်းမည်</button>
+          <button type="button" class="btn btn-primary" id="printBtn">Print ထုတ်မည်</button>
+          <button type="button" class="btn btn-outline" id="newVoucherBtn">ဘောက်ချာအသစ်</button>
+        </div>
+        <div class="status-msg" id="actionStatus"></div>
+      </div>
+
+      <div class="card preview-col">
+        <h2>ဘောက်ချာ နမူနာ (Invoice Preview)</h2>
+        <div class="invoice-box" id="invoicePrintable">
+          <div class="inv-header">
+            <div class="inv-shop-name" id="prevShopName">ငွေလွှဲဝန်ဆောင်မှု</div>
+            <div class="inv-meta" id="prevShopContact">ဖုန်း - 09-000000000 | လိပ်စာ - မြဝတီ</div>
+            <span class="inv-badge" id="prevStatus">ငွေရှင်းပြီး (Paid)</span>
+          </div>
+
+          <table class="inv-table">
+            <tr>
+              <td class="label-col">ဘောက်ချာအမှတ်</td>
+              <td class="val-col" id="prevVoucher">-</td>
+            </tr>
+            <tr>
+              <td class="label-col">ရက်စွဲ/အချိန်</td>
+              <td class="val-col" id="prevDate">-</td>
+            </tr>
+            <tr>
+              <td class="label-col">ပေးပို့သူ</td>
+              <td class="val-col" id="prevSender">-</td>
+            </tr>
+            <tr>
+              <td class="label-col">လက်ခံသူ</td>
+              <td class="val-col" id="prevReceiver">-</td>
+            </tr>
+            <tr>
+              <td class="label-col">ငွေလဲနှုန်း</td>
+              <td class="val-col" id="prevRate">-</td>
+            </tr>
+            <tr>
+              <td class="label-col">မှတ်ချက်</td>
+              <td class="val-col" id="prevNote">-</td>
+            </tr>
+          </table>
+
+          <div class="inv-total-box">
+            <div class="inv-total-line">
+              <span>လွှဲငွေ:</span>
+              <strong id="prevSendAmt">0</strong>
+            </div>
+            <div class="inv-total-line">
+              <span>ဝန်ဆောင်ခ:</span>
+              <strong id="prevFeeAmt">0</strong>
+            </div>
+            <div class="inv-total-line">
+              <span>ပေးသွင်းရမည့် စုစုပေါင်း:</span>
+              <strong id="prevTotalPay">0</strong>
+            </div>
+            <div class="inv-grand">
+              <span>ထုတ်ယူရမည့်ငွေ:</span>
+              <span id="prevReceiveAmt">0</span>
+            </div>
+          </div>
+
+          <div class="inv-footer" id="prevFooter">
+            ကျေးဇူးတင်ပါသည်။ ဘောက်ချာအား သိမ်းဆည်းထားပါ။
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyView" class="card hidden">
+      <h2>ငွေလွှဲမှတ်တမ်းများ (Saved Invoices)</h2>
+      <div class="actions" style="margin-bottom: 14px; margin-top: 0;">
+        <button type="button" class="btn btn-outline" id="exportCsvBtn">CSV ထုတ်ယူမည်</button>
+        <button type="button" class="btn btn-danger" id="clearAllBtn">မှတ်တမ်းအားလုံး ဖျက်မည်</button>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ဘောက်ချာအမှတ်</th>
+              <th>ရက်စွဲ</th>
+              <th>ပေးပို့သူ ➔ လက်ခံသူ</th>
+              <th>လွှဲငွေ</th>
+              <th>ထုတ်ယူငွေ</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="settingsView" class="card hidden">
+      <h2>ဆိုင်အချက်အလက် ပြင်ဆင်ရန်</h2>
+      <div class="form-group">
+        <label for="shopNameInput">ဆိုင်အမည်</label>
+        <input type="text" id="shopNameInput" placeholder="ဥပမာ - ရွှေမြန်မာ ငွေလွှဲဝန်ဆောင်မှု" />
+      </div>
+      <div class="form-group">
+        <label for="shopPhoneInput">ဖုန်းနံပါတ်</label>
+        <input type="text" id="shopPhoneInput" placeholder="09-xxxxxxxxx / +66-xxxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label for="shopAddressInput">လိပ်စာ</label>
+        <input type="text" id="shopAddressInput" placeholder="မြို့ / ရပ်ကွက် / လမ်း" />
+      </div>
+      <div class="form-group">
+        <label for="shopFooterInput">ဘောက်ချာအောက်ခြေ စာသား</label>
+        <input type="text" id="shopFooterInput" placeholder="ကျေးဇူးတင်ပါသည်။" />
+      </div>
+      <button type="button" class="btn btn-primary" id="saveShopBtn">ဆိုင်အချက်အလက် သိမ်းမည်</button>
+      <div class="status-msg" id="shopStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_KEY = "mt_invoice_shop_v1";
+    const HIST_KEY = "mt_invoice_history_v1";
+
+    const defaultShop = {
+      name: "ငွေလွှဲဝန်ဆောင်မှု",
+      phone: "09-000000000",
+      address: "မြဝတီ",
+      footer: "ကျေးဇူးတင်ပါသည်။"
+    };
+
+    function getShop() {
+      try {
+        return { ...defaultShop, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") };
+      } catch {
+        return { ...defaultShop };
+      }
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(HIST_KEY, JSON.stringify(list));
+      updateHistoryCount();
+    }
+
+    function updateHistoryCount() {
+      document.getElementById("historyCount").textContent = getHistory().length;
+    }
+
+    function fmtNum(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function generateVoucherNo() {
+      const now = new Date();
+      const pad = (x) => String(x).padStart(2, "0");
+      const rand = Math.floor(100 + Math.random() * 900);
+      return `INV-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${rand}`;
+    }
+
+    function setNowDatetime() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      const localISO = new Date(now - tzOffset).toISOString().slice(0, 16);
+      document.getElementById("txDate").value = localISO;
+    }
+
+    function showStatus(text) {
+      const msg = document.getElementById("actionStatus");
+      msg.textContent = text;
+      setTimeout(() => {
+        if (msg.textContent === text) msg.textContent = "";
+      }, 3500);
+    }
+
+    function applyShopToUI() {
+      const shop = getShop();
+      document.getElementById("shopNameInput").value = shop.name;
+      document.getElementById("shopPhoneInput").value = shop.phone;
+      document.getElementById("shopAddressInput").value = shop.address;
+      document.getElementById("shopFooterInput").value = shop.footer;
+
+      document.getElementById("prevShopName").textContent = shop.name || defaultShop.name;
+      document.getElementById("prevShopContact").textContent =
+        `ဖုန်း - ${shop.phone || "-"} | လိပ်စာ - ${shop.address || "-"}`;
+      document.getElementById("prevFooter").textContent = shop.footer || defaultShop.footer;
+      document.getElementById("headerShopInfo").textContent =
+        `${shop.name} — ဘောက်ချာထုတ်ခြင်းနှင့် မှတ်တမ်းသိမ်းဆည်းခြင်း`;
+    }
+
+    function updatePreview() {
+      const voucher = document.getElementById("voucherNo").value.trim() || "-";
+      const rawDate = document.getElementById("txDate").value;
+      const dateText = rawDate ? rawDate.replace("T", " ") : "-";
+
+      const sName = document.getElementById("senderName").value.trim();
+      const sPhone = document.getElementById("senderPhone").value.trim();
+      const rName = document.getElementById("receiverName").value.trim();
+      const rPhone = document.getElementById("receiverPhone").value.trim();
+
+      const fromCurr = document.getElementById("fromCurr").value;
+      const toCurr = document.getElementById("toCurr").value;
+      const sendAmt = parseFloat(document.getElementById("sendAmount").value) || 0;
+      const rate = parseFloat(document.getElementById("exchangeRate").value) || 0;
+      const feeAmt = parseFloat(document.getElementById("feeAmount").value) || 0;
+      const status = document.getElementById("payStatus").value;
+      const note = document.getElementById("note").value.t
